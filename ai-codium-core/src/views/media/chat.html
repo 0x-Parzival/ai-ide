@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agent Chat</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 15px;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background-color: var(--vscode-editor-background);
+            color: var(--vscode-editor-foreground);
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            padding: 5px 10px;
+            border-bottom: 1px solid var(--vscode-editor-separatorColor);
+        }
+        .title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--vscode-activityBar-foreground);
+        }
+        .chat-container {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+        .messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px;
+            background-color: var(--vscode-editor-background);
+            border-radius: 4px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .message {
+            margin-bottom: 15px;
+            padding: 12px;
+            border-radius: 8px;
+            max-width: 80%;
+            word-wrap: break-word;
+        }
+        .user-message {
+            margin-left: auto;
+            background-color: var(--vscode-editor-selectionBackground);
+            color: var(--vscode-editor-selectionForeground);
+        }
+        .assistant-message {
+            background-color: var(--vscode-input-background);
+            color: var(--vscode-input-foreground);
+        }
+        .input-container {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            padding-top: 10px;
+            border-top: 1px solid var(--vscode-editor-separatorColor);
+        }
+        .input-container input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid var(--vscode-input-border);
+            border-radius: 4px;
+            background-color: var(--vscode-input-background);
+            color: var(--vscode-input-foreground);
+            font-size: 14px;
+        }
+        .input-container input:focus {
+            outline: none;
+            border-color: var(--vscode-focusBorder);
+        }
+        .input-container button {
+            background-color: var(--vscode-button-background);
+            color: var(--vscode-button-foreground);
+            border: none;
+            border-radius: 4px;
+            padding: 10px 20px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.2s;
+        }
+        .input-container button:hover {
+            background-color: var(--vscode-button-hoverBackground);
+        }
+        .error {
+            color: var(--vscode-errorForeground);
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+            background-color: var(--vscode-input-errorBackground);
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="title">Agent Chat</div>
+        <div class="view-actions">
+            <button onclick="toggleView('chat')">Toggle</button>
+        </div>
+    </div>
+    <div class="chat-container">
+        <div class="messages" id="messages"></div>
+        <div class="input-container">
+            <input type="text" id="messageInput" placeholder="Type your message...">
+            <button onclick="sendMessage()">Send</button>
+        </div>
+    </div>
+    <script>
+        // Get the VS Code API
+        const vscode = acquireVsCodeApi();
+
+        function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const messageText = input.value.trim();
+            if (messageText) {
+                // Add user message to chat
+                const messages = document.getElementById('messages');
+                if (messages) {
+                    const messageDiv = document.createElement('div');
+                    messageDiv.className = 'message user-message';
+                    messageDiv.textContent = messageText;
+                    messages.appendChild(messageDiv);
+                    messages.scrollTop = messages.scrollHeight;
+                }
+
+                // Send message to extension
+                vscode.postMessage({
+                    command: 'sendMessage',
+                    message: messageText
+                });
+
+                input.value = '';
+            }
+        }
+
+        // Handle messages from extension
+        window.addEventListener('message', (event) => {
+            const message = event.data;
+            
+            if (message.command === 'messageReceived') {
+                const messages = document.getElementById('messages');
+                if (messages) {
+                    const messageDiv = document.createElement('div');
+                    messageDiv.className = 'message assistant-message';
+                    messageDiv.textContent = message.message;
+                    messages.appendChild(messageDiv);
+                    messages.scrollTop = messages.scrollHeight;
+                }
+            }
+
+            if (message.command === 'showError') {
+                const messages = document.getElementById('messages');
+                if (messages) {
+                    const errorDiv = document.createElement('div');
+                    errorDiv.className = 'error';
+                    errorDiv.textContent = message.message;
+                    messages.appendChild(errorDiv);
+                    messages.scrollTop = messages.scrollHeight;
+                }
+            }
+        });
+
+        function toggleView(viewId) {
+            vscode.postMessage({
+                command: 'toggleView',
+                viewId: viewId
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cascade</title>
+    <link href="${styleUri}" rel="stylesheet" type="text/css">
+    <script nonce="${nonce}">
+        const vscode = acquireVsCodeApi();
+    </script>
+    <style>
+        .view-content {
+            padding: 15px;
+            background-color: var(--vscode-editor-background);
+            height: calc(100vh - 100px);
+            overflow-y: auto;
+        }
+        .view-actions {
+            display: flex;
+            gap: 5px;
+        }
+        .view-actions button {
+            background-color: var(--vscode-button-background);
+            color: var(--vscode-button-foreground);
+            border: none;
+            border-radius: 3px;
+            padding: 5px 10px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .view-actions button:hover {
+            background-color: var(--vscode-button-hoverBackground);
+        }
+        .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--vscode-editor-foreground);
+            border-radius: 50%;
+            border-top-color: transparent;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="title">Cascade</div>
+    </div>
+    <div class="view-container" id="views">
+        <!-- Views will be dynamically added here -->
+    </div>
+    <script>
+        const vscode = acquireVsCodeApi();
+        const viewsElement = document.getElementById('views');
+
+        // Initialize views
+        const initializeViews = () => {
+            const views = [
+                {
+                    id: 'planningView',
+                    title: 'Planning',
+                    icon: '$(checklist)'
+                },
+                {
+                    id: 'agentChatView',
+                    title: 'Agent Chat',
+                    icon: '$(comment-discussion)'
+                },
+                {
+                    id: 'modelManagerView',
+                    title: 'Model Manager',
+                    icon: '$(circuit-board)'
+                }
+            ];
+
+            views.forEach(view => {
+                const viewElement = document.createElement('div');
+                viewElement.className = 'view-container';
+                viewElement.innerHTML = `
+                    <div class="view-header">
+                        <div class="view-title">${view.title}</div>
+                        <div class="view-actions">
+                            <button class="button" onclick="toggleView('${view.id}')">
+                                ${view.icon}
+                            </button>
+                        </div>
+                    </div>
+                    <div class="view-content" id="${view.id}">
+                        <div class="loading">
+                            <div class="spinner"></div>
+                        </div>
+                    </div>
+                `;
+                viewsElement.appendChild(viewElement);
+            });
+        };
+
+        // Handle view toggling
+        const toggleView = (viewId) => {
+            vscode.postMessage({
+                command: 'toggleView',
+                viewId: viewId
+            });
+        };
+
+        // Handle messages from extension
+        window.addEventListener('message', (event) => {
+            const message = event.data;
+            switch (message.command) {
+                case 'updateViewContent':
+                    const viewElement = document.getElementById(message.viewId);
+                    if (viewElement) {
+                        viewElement.innerHTML = message.content;
+                    }
+                    break;
+            }
+        });
+
+        // Initialize when the page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            initializeViews();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Run Extension",
+            "type": "extensionHost",
+            "request": "launch",
+            "args": [
+                "--extensionDevelopmentPath=${workspaceFolder}"
+            ],
+            "runtimeExecutable": "${workspaceFolder}/node_modules/.bin/vscodium",
+            "env": {
+                "VSCODE_DEV": "1",
+                "VSCODE_CLI": "1"
+            },
+            "outFiles": [
+                "${workspaceFolder}/out/**/*.js"
+            ],
+            "preLaunchTask": "npm: watch"
+        },
+        {
+            "name": "Extension Tests",
+            "type": "extensionHost",
+            "request": "launch",
+            "args": [
+                "--extensionDevelopmentPath=${workspaceFolder}",
+                "--extensionTestsPath=${workspaceFolder}/out/test/suite/index"
+            ],
+            "runtimeExecutable": "${workspaceFolder}/node_modules/.bin/vscodium",
+            "env": {
+                "VSCODE_DEV": "1",
+                "VSCODE_CLI": "1"
+            },
+            "outFiles": [
+                "${workspaceFolder}/out/**/*.js"
+            ]
+        }
+    ]
+}

@@ -1,0 +1,10 @@
+declare function createOption(value: any, text: any): HTMLOptionElement;
+declare function formatSize(bytes: any): string;
+declare function updateModelDropdown(installedModels: any, availableModels: any): void;
+declare function updateModelList(models: any): void;
+declare function showNotification(message: any): void;
+declare function setLoading(loading: any): void;
+declare function showError(message: any): void;
+declare function downloadModel(modelName: any): void;
+declare function runModel(modelName: any): void;
+declare const vscode: any;

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI-Codium</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background-color: var(--vscode-panel-background);
+            color: var(--vscode-panel-foreground);
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        h1 {
+            color: var(--vscode-panel-title-foreground);
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+        .description {
+            color: var(--vscode-editorInfo-foreground);
+            margin-bottom: 30px;
+        }
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            background-color: var(--vscode-button-background);
+            color: var(--vscode-button-foreground);
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        button:hover {
+            background-color: var(--vscode-button-hoverBackground);
+        }
+        .status {
+            color: var(--vscode-editorInfo-foreground);
+        }
+        .placeholder {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 20px;
+            border: 1px dashed var(--vscode-panel-border);
+            border-radius: 4px;
+            color: var(--vscode-editorInfo-foreground);
+            font-size: 13px;
+        }
+        .action-btn {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            background-color: var(--vscode-button-background);
+            color: var(--vscode-button-foreground);
+            cursor: pointer;
+            transition: background-color 0.2s;
+            font-size: 13px;
+            font-weight: 500;
+        }
+        .action-btn:hover {
+            background-color: var(--vscode-button-hoverBackground);
+        }
+        .icon {
+            font-size: 14px;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="placeholder">
+            <div class="placeholder-text">
+                Drag a view here to display
+            </div>
+            <div class="action-buttons">
+                <button class="action-btn" id="planningBtn">
+                    <span class="icon">$(symbol-method)</span>
+                    Show Planning
+                </button>
+                <button class="action-btn" id="chatBtn">
+                    <span class="icon">$(comment-discussion)</span>
+                    Show Chat
+                </button>
+                <button class="action-btn" id="modelsBtn">
+                    <span class="icon">$(circuit-board)</span>
+                    Show Models
+                </button>
+            </div>
+        </div>
+        <div id="status" class="status"></div>
+        <div id="task-results" class="messages"></div>
+        <div class="task-input">
+            <select id="task-model-select">
+                <option value="codellama">CodeLlama</option>
+                <option value="llama2">Llama 2</option>
+                <option value="mistral">Mistral</option>
+            </select>
+            <input type="text" id="task-input" placeholder="Enter task description...">
+            <button id="execute-task">Execute Task</button>
+        </div>
+    </div>
+    <script>
+        const vscode = acquireVsCodeApi();
+        const planningBtn = document.getElementById('planningBtn');
+        const chatBtn = document.getElementById('chatBtn');
+        const modelsBtn = document.getElementById('modelsBtn');
+
+        planningBtn?.addEventListener('click', () => {
+            vscode.postMessage({ command: 'cascade.togglePlanning' });
+        });
+
+        chatBtn?.addEventListener('click', () => {
+            vscode.postMessage({ command: 'cascade.toggleChat' });
+        });
+
+        modelsBtn?.addEventListener('click', () => {
+            vscode.postMessage({ command: 'cascade.toggleModels' });
+        });
+    </script>
+</body>
+</html>
